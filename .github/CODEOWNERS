@@ -1,0 +1,7 @@
+# Revue obligatoire des fichiers sensibles (S-34).
+# ⚠️ Remplacer OWNER par votre identifiant GitHub avant d'activer « Require review from Code Owners ».
+# *                         @OWNER
+# /.github/                 @OWNER
+# /deploy/                  @OWNER
+# /src/schemas/             @OWNER
+# SECURITY.md               @OWNER

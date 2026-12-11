@@ -1,0 +1,13 @@
+title = "Shuffle — configuration Gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Faux positifs documentés (ajouter une justification + date)"
+paths = [
+  # Empreintes d'intégrité (sha512) du lockfile npm — 2026-12-11
+  '''package-lock\.json''',
+  # Vidéos générées pour les tests — 2026-12-11
+  '''tests/fixtures/''',
+]

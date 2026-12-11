@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1.7
+# Images de base épinglées par digest (S-33) — Dependabot (écosystème docker) les met à jour.
+# Vérifier un digest : docker buildx imagetools inspect <image>
+
+# ── Étape 1 : build ─────────────────────────────────────────────
+FROM node:22-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+# S-22 : installation reproductible depuis le lockfile, sans scripts postinstall arbitraires
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY index.html vite.config.ts tsconfig.json ./
+COPY public ./public
+COPY src ./src
+COPY deploy/security-headers.conf ./deploy/security-headers.conf
+RUN npm run build
+
+# ── Étape 2 : runtime minimal, non-root ─────────────────────────
+FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+LABEL org.opencontainers.image.title="shuffle" \
+      org.opencontainers.image.description="Shuffle — lecteur vidéo local" \
+      org.opencontainers.image.licenses="MIT"
+
+COPY --chown=root:root --chmod=0644 deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=root:root --chmod=0644 deploy/security-headers.conf /etc/nginx/snippets/security-headers.conf
+# Fichiers servis en lecture seule pour l'utilisateur nginx (propriété root)
+COPY --from=build --chown=root:root --chmod=0755 /app/dist /usr/share/nginx/html
+
+USER 101
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
+
+# Exécution recommandée (S-40) :
+# docker run --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges \
+#   -p 8080:8080 shuffle

@@ -1,0 +1,13 @@
+# Règles ZAP baseline — format : id<TAB>ACTION<TAB>description (S-32)
+10038	FAIL	Content Security Policy absente
+10055	FAIL	CSP : directive faible (unsafe-inline, unsafe-eval, wildcard…)
+10020	FAIL	Anti-clickjacking absent
+10021	FAIL	X-Content-Type-Options absent
+10035	FAIL	HSTS absent (vérifié en HTTPS uniquement)
+10063	FAIL	Permissions-Policy absente
+10036	FAIL	En-tête Server divulguant la version
+10037	FAIL	X-Powered-By divulgué
+10017	FAIL	Inclusion de script d'un autre domaine
+10096	IGNORE	Horodatage divulgué (noms d'assets hashés par Vite : faux positif)
+90004	WARN	Isolation Spectre (COEP non défini volontairement : vidéos distantes F-05)
+10049	IGNORE	Contenu « cacheable » (assets immuables : comportement voulu)

@@ -1,0 +1,34 @@
+# DAST — OWASP ZAP baseline sur l'environnement de préproduction déployé (S-32).
+# (La CI exécute déjà ZAP sur le conteneur construit ; ce workflow cible l'URL réelle,
+#  avec TLS et la configuration de l'hébergeur.)
+name: dast
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: URL de préproduction (https://…)
+        required: true
+  schedule:
+    - cron: "17 3 * * 1" # chaque lundi
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.event_name == 'workflow_dispatch' || vars.PREPROD_URL != ''
+    permissions:
+      contents: read
+      issues: write # ZAP ouvre une issue avec le rapport
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ github.event.inputs.target || vars.PREPROD_URL }}
+          rules_file_name: .zap/rules.tsv
+          cmd_options: "-a -I"

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Shuffle — lecteur vidéo 100 % local avec lecture aléatoire non biaisée. Vos vidéos ne quittent jamais votre appareil."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0d0d0f" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Shuffle — lecteur vidéo local</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#playlist-panel">Aller à la file de lecture</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <h1 class="logo">Shuffle</h1>
+        <span class="tagline">lecteur vidéo local</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-local"
+          ><span aria-hidden="true">●</span> 100 % local — rien ne quitte votre appareil</span
+        >
+        <button type="button" class="btn btn-primary" id="btn-add" aria-keyshortcuts="O">
+          + Ajouter des vidéos
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-folder">Dossier</button>
+        <button type="button" class="btn btn-ghost" id="btn-url">URL</button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-settings"
+          aria-label="Préférences, données locales et diagnostic"
+          aria-haspopup="dialog"
+        ></button>
+      </div>
+    </header>
+
+    <main class="layout" id="main">
+      <section class="player" aria-label="Lecteur vidéo">
+        <div class="stage" id="stage">
+          <video id="video" playsinline preload="metadata" aria-label="Vidéo en cours"></video>
+
+          <div class="stage-empty" id="stage-empty">
+            <p class="stage-empty-title">Aucune vidéo pour l'instant</p>
+            <p class="stage-empty-text">
+              Glissez-déposez des fichiers ici, ou utilisez « Ajouter des vidéos ». Ils sont lus
+              directement depuis votre appareil.
+            </p>
+          </div>
+
+          <div class="stage-missing" id="stage-missing" hidden>
+            <p class="stage-empty-title">Fichier à réassocier</p>
+            <p class="stage-empty-text">
+              Après un rechargement, le navigateur doit de nouveau accéder à vos fichiers.
+            </p>
+            <button type="button" class="btn btn-primary" id="btn-stage-relink">
+              Retrouver mes fichiers
+            </button>
+          </div>
+
+          <span class="stage-meta" id="stage-meta"></span>
+
+          <div class="resume-prompt" id="resume-prompt" hidden>
+            <span id="resume-text"></span>
+            <button type="button" class="btn btn-small btn-primary" id="btn-resume">
+              Reprendre
+            </button>
+            <button type="button" class="btn btn-small btn-ghost" id="btn-restart">
+              Depuis le début
+            </button>
+          </div>
+
+          <!-- Vue « cinéma » (direction C), visible uniquement en plein écran -->
+          <div class="cinema" id="cinema">
+            <div class="cinema-top">
+              <span class="cinema-logo">Shuffle</span>
+              <div class="cinema-keys" aria-hidden="true">
+                <span>Espace · lecture</span><span>N · suivant</span><span>S · aléatoire</span
+                ><span>Échap · quitter</span>
+              </div>
+            </div>
+            <div class="cinema-body">
+              <div class="cinema-main">
+                <div class="cinema-draw" id="cinema-draw"></div>
+                <p class="cinema-title" id="cinema-title"></p>
+                <div class="cinema-timeline">
+                  <span id="cinema-time">00:00</span>
+                  <div class="cinema-bar"><div class="cinema-bar-fill" id="cinema-fill"></div></div>
+                  <span id="cinema-duration">00:00</span>
+                </div>
+                <div class="cinema-controls">
+                  <button
+                    type="button"
+                    class="cine-btn"
+                    id="cine-prev"
+                    aria-label="Précédent dans l'historique"
+                  ></button>
+                  <button
+                    type="button"
+                    class="cine-btn cine-play"
+                    id="cine-play"
+                    aria-label="Lecture"
+                  ></button>
+                  <button
+                    type="button"
+                    class="cine-btn"
+                    id="cine-next"
+                    aria-label="Tirer la suivante"
+                  ></button>
+                  <button type="button" class="cine-text-btn" id="cine-reshuffle">
+                    Relancer le tirage
+                  </button>
+                </div>
+              </div>
+              <aside class="cinema-side" aria-label="Tirage">
+                <h2 class="cinema-h">Historique</h2>
+                <ol class="cinema-list" id="cinema-history"></ol>
+                <h2 class="cinema-h">Prochains tirages</h2>
+                <ol class="cinema-list" id="cinema-next"></ol>
+                <div class="cinema-diag">
+                  <div class="cinema-diag-title">Diagnostic</div>
+                  <span id="cinema-diag-text"></span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <span class="time" id="time-current">00:00</span>
+          <input
+            type="range"
+            class="seek"
+            id="seek"
+            min="0"
+            max="0"
+            step="0.1"
+            value="0"
+            aria-label="Position de lecture"
+            disabled
+          />
+          <span class="time" id="time-duration">00:00</span>
+        </div>
+
+        <div class="controls">
+          <div class="controls-main">
+            <button
+              type="button"
+              class="ctl"
+              id="btn-shuffle"
+              aria-pressed="false"
+              aria-keyshortcuts="S"
+            >
+              <span class="visually-hidden">Mode aléatoire</span>
+            </button>
+            <button
+              type="button"
+              class="ctl"
+              id="btn-prev"
+              aria-label="Précédent"
+              aria-keyshortcuts="P"
+            ></button>
+            <button
+              type="button"
+              class="ctl ctl-play"
+              id="btn-play"
+              aria-label="Lecture"
+              aria-keyshortcuts="Space"
+            ></button>
+            <button
+              type="button"
+              class="ctl"
+              id="btn-next"
+              aria-label="Suivant"
+              aria-keyshortcuts="N"
+            ></button>
+            <button type="button" class="ctl" id="btn-repeat" aria-keyshortcuts="R">
+              <span class="visually-hidden" id="repeat-label">Répétition désactivée</span>
+            </button>
+          </div>
+          <div class="controls-side">
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-mute"
+              aria-label="Couper le son"
+              aria-keyshortcuts="M"
+            ></button>
+            <input
+              type="range"
+              class="volume"
+              id="volume"
+              min="0"
+              max="1"
+              step="0.05"
+              value="0.8"
+              aria-label="Volume"
+            />
+            <label class="visually-hidden" for="rate">Vitesse de lecture</label>
+            <select id="rate" class="rate">
+              <option value="0.5">0,5×</option>
+              <option value="0.75">0,75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1,25×</option>
+              <option value="1.5">1,5×</option>
+              <option value="2">2×</option>
+            </select>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-pip"
+              aria-label="Image dans l'image"
+              hidden
+            ></button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-fullscreen"
+              aria-label="Plein écran (mode cinéma)"
+              aria-keyshortcuts="F"
+            ></button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-help"
+              aria-label="Raccourcis clavier"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Shift+?"
+            ></button>
+          </div>
+        </div>
+      </section>
+
+      <aside
+        class="playlist-panel"
+        id="playlist-panel"
+        aria-labelledby="playlist-title"
+        tabindex="-1"
+      >
+        <div class="playlist-head">
+          <h2 id="playlist-title">File de lecture</h2>
+          <span class="playlist-count" id="playlist-count"></span>
+        </div>
+
+        <div class="relink" id="relink" hidden>
+          <p id="relink-text"></p>
+          <button type="button" class="btn btn-small btn-primary" id="btn-relink">
+            Retrouver mes fichiers
+          </button>
+        </div>
+
+        <div class="search">
+          <label class="visually-hidden" for="filter">Filtrer la playlist</label>
+          <input
+            type="search"
+            id="filter"
+            placeholder="Filtrer…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <p class="playlist-empty" id="playlist-empty">
+          Votre file est vide. Ajoutez des vidéos pour commencer.
+        </p>
+        <p class="playlist-hint visually-hidden" id="reorder-hint">
+          Pour réordonner : focalisez la poignée d'une vidéo puis utilisez les flèches haut et bas.
+        </p>
+        <ol class="playlist" id="playlist" aria-label="Vidéos de la playlist"></ol>
+
+        <div class="playlist-foot">
+          <span class="playlist-total" id="playlist-total"></span>
+          <button type="button" class="btn btn-small btn-ghost" id="btn-clear" disabled>
+            Vider la playlist
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <div class="drop-overlay" id="drop-overlay" hidden>
+      <p>Déposez vos vidéos — elles restent sur votre appareil</p>
+    </div>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+    <div class="visually-hidden" id="announcer" aria-live="assertive"></div>
+
+    <!-- Entrées de fichiers (repli universel ; utilisées aussi par les tests E2E) -->
+    <input
+      type="file"
+      id="input-files"
+      aria-label="Choisir des vidéos"
+      class="visually-hidden"
+      multiple
+      accept="video/*,.mkv,.mov,.m4v,.ogv"
+      tabindex="-1"
+      aria-hidden="true"
+    />
+    <input
+      type="file"
+      id="input-folder"
+      aria-label="Choisir un dossier"
+      class="visually-hidden"
+      multiple
+      webkitdirectory
+      tabindex="-1"
+      aria-hidden="true"
+    />
+    <input
+      type="file"
+      id="input-relink"
+      aria-label="Retrouver mes fichiers"
+      class="visually-hidden"
+      multiple
+      accept="video/*,.mkv,.mov,.m4v,.ogv"
+      tabindex="-1"
+      aria-hidden="true"
+    />
+    <input
+      type="file"
+      id="input-import"
+      aria-label="Importer une playlist"
+      class="visually-hidden"
+      accept="application/json,.json"
+      tabindex="-1"
+      aria-hidden="true"
+    />
+
+    <dialog class="dialog" id="dlg-url" aria-labelledby="dlg-url-title">
+      <form id="form-url" novalidate>
+        <h2 id="dlg-url-title">Ajouter une vidéo distante</h2>
+        <p class="dialog-text">
+          Adresse <strong>https://</strong> d'un fichier MP4 ou WebM. La vidéo est lue directement
+          depuis ce serveur ; aucune donnée n'est envoyée par Shuffle.
+        </p>
+        <label class="field">
+          <span>URL</span>
+          <input
+            type="url"
+            id="url-input"
+            required
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://exemple.org/video.webm"
+            aria-describedby="url-error"
+          />
+        </label>
+        <p class="field-error" id="url-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" data-close>Annuler</button>
+          <button type="submit" class="btn btn-primary">Ajouter</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      class="dialog"
+      id="dlg-confirm"
+      aria-labelledby="dlg-confirm-title"
+      aria-describedby="dlg-confirm-text"
+    >
+      <h2 id="dlg-confirm-title"></h2>
+      <p class="dialog-text" id="dlg-confirm-text"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="dlg-confirm-cancel">Annuler</button>
+        <button type="button" class="btn btn-danger" id="dlg-confirm-ok"></button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="dlg-help" aria-labelledby="dlg-help-title">
+      <h2 id="dlg-help-title">Raccourcis clavier</h2>
+      <dl class="shortcuts">
+        <dt><kbd>Espace</kbd> / <kbd>K</kbd></dt>
+        <dd>Lecture / pause</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+        <dd>Reculer / avancer de 5 s</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt>
+        <dd>Volume + / −</dd>
+        <dt><kbd>M</kbd></dt>
+        <dd>Couper / rétablir le son</dd>
+        <dt><kbd>F</kbd></dt>
+        <dd>Plein écran (mode cinéma)</dd>
+        <dt><kbd>N</kbd> / <kbd>P</kbd></dt>
+        <dd>Suivant / précédent</dd>
+        <dt><kbd>S</kbd></dt>
+        <dd>Mode aléatoire</dd>
+        <dt><kbd>R</kbd></dt>
+        <dd>Mode de répétition</dd>
+        <dt><kbd>O</kbd></dt>
+        <dd>Ajouter des vidéos</dd>
+        <dt><kbd>?</kbd></dt>
+        <dd>Cette aide</dd>
+        <dt>Poignée <kbd>↑</kbd> <kbd>↓</kbd></dt>
+        <dd>Réordonner la playlist</dd>
+      </dl>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" data-close>Fermer</button>
+      </div>
+    </dialog>
+
+    <dialog class="dialog dialog-wide" id="dlg-settings" aria-labelledby="dlg-settings-title">
+      <div class="dialog-head">
+        <h2 id="dlg-settings-title">Préférences</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Fermer"></button>
+      </div>
+
+      <section class="settings-section" aria-labelledby="set-theme-title">
+        <h3 id="set-theme-title">Apparence</h3>
+        <div class="segmented" role="radiogroup" aria-labelledby="set-theme-title">
+          <label><input type="radio" name="theme" value="dark" /> Sombre</label>
+          <label><input type="radio" name="theme" value="light" /> Clair</label>
+          <label><input type="radio" name="theme" value="system" /> Système</label>
+        </div>
+      </section>
+
+      <section class="settings-section privacy" aria-labelledby="set-data-title">
+        <h3 id="set-data-title">Vos données restent ici</h3>
+        <p class="dialog-text">
+          Shuffle ne téléverse rien. Les vidéos sont lues depuis votre appareil ; seules des
+          métadonnées (nom, taille, durée, miniature, position de reprise) sont mémorisées dans ce
+          navigateur.
+        </p>
+        <ul class="data-stats">
+          <li><span>Vidéos mémorisées</span><strong id="stat-count">0</strong></li>
+          <li><span>Espace utilisé</span><strong id="stat-storage">—</strong></li>
+        </ul>
+        <div class="settings-actions">
+          <button type="button" class="btn btn-ghost" id="btn-export">
+            Exporter la playlist (JSON)
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-import">Importer une playlist</button>
+          <button type="button" class="btn btn-danger" id="btn-erase">
+            Effacer toutes mes données locales
+          </button>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="set-diag-title">
+        <h3 id="set-diag-title">Diagnostic</h3>
+        <ul class="diag" id="diag-list"></ul>
+        <details class="diag-log">
+          <summary>Journal local</summary>
+          <ol id="diag-log"></ol>
+        </details>
+      </section>
+    </dialog>
+
+    <noscript>
+      <p class="noscript">
+        Shuffle nécessite JavaScript : tout le traitement se fait dans votre navigateur.
+      </p>
+    </noscript>
+  </body>
+</html>

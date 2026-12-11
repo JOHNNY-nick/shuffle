@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Signaler une vulnérabilité
+    url: https://docs.github.com/fr/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Ne publiez pas de vulnérabilité dans une issue — utilisez Security → Report a vulnerability (voir SECURITY.md).

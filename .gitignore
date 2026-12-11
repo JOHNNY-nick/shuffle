@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.lighthouseci/
+tests/fixtures/*.webm
+tests/fixtures/*.mp4
+*.sarif
+.env
+.env.*

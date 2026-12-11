@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Shuffle — Nuit éditoriale</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=DM+Mono:wght@400;500&amp;family=Outfit:wght@300;400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#0d0d0f}
+a{color:#c8f55a}a:hover{color:#e2ff9a}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 820px; background: #0d0d0f; color: #e8e6e0; font-family: Outfit, sans-serif; font-weight: 300; box-sizing: border-box; padding: 28px 40px 32px; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+    <div style="display: flex; align-items: baseline; gap: 14px">
+      <h1 style="margin: 0; font-family: 'DM Serif Display', serif; font-style: italic; font-weight: 400; font-size: 34px; color: {{accent}}">Shuffle</h1>
+      <span style="font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #9a988f">lecteur vidéo local</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <span style="font-family: 'DM Mono', monospace; font-size: 11px; padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(200,245,90,0.35); color: {{accent}}">● 100 % local — rien ne quitte votre appareil</span>
+      <button style="background: {{accent}}; color: #0d0d0f; border: 0; border-radius: 22px; padding: 0 18px; height: 44px; font-weight: 500; font-size: 14px">+ Ajouter des vidéos</button>
+    </div>
+  </header>
+
+  <main style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #1a1a1f; border-radius: 16px; border: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: center; overflow: hidden">
+        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#e8e6e0" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="12" r="11" stroke-opacity="0.25"></circle><path d="M10 8.5v7l5.5-3.5z" fill="#e8e6e0" stroke="none"></path></svg>
+        <span style="position: absolute; left: 20px; bottom: 16px; font-family: 'DM Mono', monospace; font-size: 11px; color: #9a988f">concert-paris-2019.mp4 · 1920×1080 · H.264</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px; font-family: 'DM Mono', monospace; font-size: 11px; color: #9a988f">
+          <span>04:12</span>
+          <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; position: relative"><div style="width: 38%; height: 4px; background: {{accent}}; border-radius: 2px"></div></div>
+          <span>11:05</span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <button aria-label="Mode aléatoire activé" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid {{accent}}; background: rgba(200,245,90,0.08); color: {{accent}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
+            <button aria-label="Précédent" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #e8e6e0; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"></path></svg></button>
+            <button aria-label="Pause" style="width: 56px; height: 56px; border-radius: 50%; border: 0; background: #e8e6e0; color: #0d0d0f; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg></button>
+            <button aria-label="Suivant" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #e8e6e0; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"></path></svg></button>
+            <button aria-label="Répéter la playlist" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: #e8e6e0; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"></path></svg></button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; font-family: 'DM Mono', monospace; font-size: 11px; color: #9a988f">
+            <span>Volume 70 %</span><span>1×</span><span>F plein écran</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 320px; min-width: 0; background: #131316; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 18px 18px 10px; box-sizing: border-box">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 500">File de lecture</h2>
+        <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: {{accent}}">shuffle · 4 / 24</span>
+      </div>
+      <sc-for list="{{items}}" as="item" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 14px 72px 1fr auto; gap: 12px; align-items: center; padding: 10px 6px; border-top: 1px solid rgba(255,255,255,0.06); border-radius: 8px; background: {{item.bg}}">
+          <span aria-hidden="true" style="color: #6b6a65; font-size: 14px; line-height: 1">⋮⋮</span>
+          <div style="width: 72px; height: 40px; border-radius: 6px; background: {{item.thumb}}"></div>
+          <div style="min-width: 0">
+            <div style="font-size: 13.5px; font-weight: 400; color: {{item.color}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{item.name}}</div>
+            <div style="font-size: 11.5px; color: #9a988f">{{item.meta}}</div>
+          </div>
+          <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: #9a988f">{{item.dur}}</span>
+        </div>
+      </sc-for>
+    </aside>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#c8f55a","options":["#c8f55a","#5af5c8","#f5a45a","#a45af5"]},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#c8f55a';
+    const raw = [
+      ['vacances-bretagne.mov', 'Déjà joué', '03:48', '#3a3a2e', false],
+      ['concert-paris-2019.mp4', 'En cours', '11:05', '#2e3a33', true],
+      ['anniversaire-lina.mp4', 'Suivant', '06:21', '#3a2e33', false],
+      ['randonnee-atlas.webm', 'Reprise à 02:10', '14:32', '#2e333a', false],
+      ['mariage-sofia-extrait.mp4', '', '04:59', '#38302a', false],
+      ['timelapse-casablanca.mp4', '', '01:30', '#2a3038', false]
+    ];
+    return {
+      accent,
+      items: raw.map(([name, meta, dur, thumb, active]) => ({
+        name, meta, dur, thumb,
+        bg: active ? 'rgba(200,245,90,0.07)' : 'transparent',
+        color: active ? accent : '#e8e6e0'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Contexte de build minimal : rien de sensible ni d'inutile dans l'image
+.git
+.github
+node_modules
+dist
+coverage
+playwright-report
+test-results
+tests
+docs
+design
+.lighthouseci
+*.md
+.env
+.env.*

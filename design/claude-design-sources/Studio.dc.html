@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Shuffle — Studio clair</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#f6f5f1}
+a{color:#2f5bff}a:hover{color:#1b3fd1}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 840px; background: #f6f5f1; color: #16161a; font-family: Inter, sans-serif; display: flex; flex-wrap: wrap">
+  <nav style="flex: 1 1 220px; max-width: 240px; box-sizing: border-box; padding: 28px 20px; border-right: 1px solid #e2e0d8; display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0 0 24px 8px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.02em">shuffle<span style="color: {{accent}}">.</span></h1>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; background: #16161a; color: #f6f5f1; text-decoration: none; font-weight: 500; font-size: 14px">Lecture en cours</a>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #16161a; text-decoration: none; font-size: 14px">Bibliothèque</a>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #16161a; text-decoration: none; font-size: 14px">Historique</a>
+    <a href="#" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; color: #16161a; text-decoration: none; font-size: 14px">Préférences</a>
+    <div style="margin-top: auto; padding: 14px; border-radius: 12px; background: #ebe9e1; font-size: 12.5px; line-height: 1.5; color: #45443f">
+      <div style="font-weight: 600; color: #16161a; margin-bottom: 4px">Vos données restent ici</div>
+      24 vidéos · 312 Ko de métadonnées dans ce navigateur.
+      <button style="display: block; margin-top: 10px; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #c9c6bb; background: #f6f5f1; font-size: 12.5px; color: #16161a">Tout effacer</button>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 40px 36px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+      <div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #5d5c57">Lecture aléatoire · 4 / 24</div>
+        <h2 style="margin: 4px 0 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 30px; letter-spacing: -0.02em">concert-paris-2019</h2>
+      </div>
+      <button style="min-height: 44px; padding: 0 20px; border-radius: 12px; border: 0; background: {{accent}}; color: #ffffff; font-weight: 600; font-size: 14px">Ajouter des vidéos</button>
+    </div>
+
+    <div style="width: 100%; aspect-ratio: 16 / 7; background: #16161a; border-radius: 18px; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px 22px; box-sizing: border-box">
+      <div style="display: flex; align-items: center; gap: 14px; color: #f6f5f1">
+        <button aria-label="Pause" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f6f5f1; color: #16161a; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path></svg></button>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">04:12</span>
+        <div style="flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.2)"><div style="width: 38%; height: 4px; border-radius: 2px; background: {{accent}}"></div></div>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">11:05</span>
+        <button aria-label="Aléatoire activé" style="min-height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: {{accent}}; color: #ffffff; font-size: 12px; font-weight: 600">Aléatoire</button>
+        <button aria-label="Répéter" style="min-height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #f6f5f1; font-size: 12px">Répéter : tout</button>
+      </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 18px">À suivre</h3>
+      <span style="font-size: 13px; color: #5d5c57">Glisser pour réordonner</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px">
+      <sc-for list="{{items}}" as="item" hint-placeholder-count="4">
+        <div style="background: #ffffff; border: 1px solid #e2e0d8; border-radius: 14px; overflow: hidden">
+          <div style="aspect-ratio: 16 / 9; background: {{item.thumb}}"></div>
+          <div style="padding: 10px 12px 12px">
+            <div style="font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{item.name}}</div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5d5c57; margin-top: 2px">{{item.dur}}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2f5bff","options":["#2f5bff","#e4572e","#16161a"]},"$preview":{"width":1280,"height":840}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#2f5bff',
+      items: [
+        { name: 'anniversaire-lina.mp4', dur: '06:21', thumb: '#d9d4c7' },
+        { name: 'randonnee-atlas.webm', dur: '14:32', thumb: '#c7d0d9' },
+        { name: 'mariage-sofia-extrait.mp4', dur: '04:59', thumb: '#d9c7c7' },
+        { name: 'timelapse-casablanca.mp4', dur: '01:30', thumb: '#cbd9c7' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
