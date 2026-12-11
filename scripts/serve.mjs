@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { exec } from "node:child_process";
+import { execFile } from "node:child_process";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = resolve(process.argv[2] ?? join(here, "app"));
@@ -97,12 +97,11 @@ server.listen(port, "127.0.0.1", () => {
   console.log(`Shuffle est prêt : ${url}`);
   console.log("Laissez cette fenêtre ouverte pendant l'utilisation. Ctrl+C pour arrêter.");
   if (process.env.SHUFFLE_NO_OPEN !== "1") {
-    const cmd =
+    // execFile : arguments passés sans interprétation par un shell.
+    const [bin, args] =
       process.platform === "win32"
-        ? `start "" "${url}"`
-        : process.platform === "darwin"
-          ? `open "${url}"`
-          : `xdg-open "${url}"`;
-    exec(cmd);
+        ? ["cmd.exe", ["/c", "start", "", url]]
+        : [process.platform === "darwin" ? "open" : "xdg-open", [url]];
+    execFile(bin, args, () => undefined);
   }
 });

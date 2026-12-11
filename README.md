@@ -45,6 +45,15 @@ npm run dev            # http://localhost:5173
 | `npm run fixtures` · `npm run test:e2e` | Vidéos de test (FFmpeg) · Playwright Chromium/Firefox/WebKit |
 | `npm run size` | Budget de taille du bundle (après build) |
 
+### Utilisation hors ligne (sans Docker)
+
+```bash
+npm run build
+node scripts/serve.mjs dist 4180   # http://127.0.0.1:4180, en-têtes de sécurité appliqués
+```
+
+Serveur sans dépendance, limité à `127.0.0.1`, GET/HEAD uniquement, protégé contre la sortie du dossier servi.
+
 ### Conteneur
 
 ```bash
