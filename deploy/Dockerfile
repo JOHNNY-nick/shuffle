@@ -28,7 +28,7 @@ COPY --from=build --chown=root:root --chmod=0755 /app/dist /usr/share/nginx/html
 USER 101
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
+  CMD ["wget", "-qO-", "http://127.0.0.1:8080/healthz"]
 
 # Exécution recommandée (S-40) :
 # docker run --read-only --tmpfs /tmp --cap-drop=ALL --security-opt=no-new-privileges \
