@@ -264,7 +264,7 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://localhost:8080/healthz && break; sleep 1; done
       - name: Smoke test des en-têtes
         run: |
-          headers=$(curl -fsSI http://localhost:8080/)
+          headers=$(curl -fsSI http://localhost:8080/ | tr -d "\r") # en-têtes HTTP terminés par CRLF
           echo "$headers"
           for h in content-security-policy strict-transport-security x-content-type-options \
                    referrer-policy permissions-policy cross-origin-opener-policy x-frame-options; do
