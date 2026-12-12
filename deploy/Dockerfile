@@ -20,6 +20,13 @@ LABEL org.opencontainers.image.title="shuffle" \
       org.opencontainers.image.description="Shuffle — lecteur vidéo local" \
       org.opencontainers.image.licenses="MIT"
 
+# Correctifs de sécurité Alpine publiés depuis la construction de l'image amont
+# (zlib, musl, OpenSSL, libxml2…, signalés par Trivy). Compromis assumé : moins de
+# reproductibilité, mais une image à jour à chaque build ; le digest de base reste épinglé.
+USER root
+# hadolint ignore=DL3017
+RUN apk upgrade --no-cache
+
 COPY --chown=root:root --chmod=0644 deploy/nginx.conf /etc/nginx/conf.d/default.conf
 # Directement dans /etc/nginx : un dossier créé par COPY --chmod=0644 n'est pas traversable
 # par l'utilisateur 101 (Nginx échouait avec « Permission denied »).
