@@ -15,7 +15,7 @@ Shuffle est une application 100 % statique : aucune donnée utilisateur ne quitt
 
 - **Aucun finding High/Critical ouvert.**
 - Un problème réel a été **détecté par les tests puis corrigé** pendant la réalisation (voir § 3.1 : Zod et `new Function`).
-- Les contrôles qui nécessitent GitHub ou Docker (CodeQL, Gitleaks, Trivy, Hadolint, ZAP, Scorecard, signature) sont **configurés mais n'ont pas encore été exécutés** : ils tourneront au premier push (§ 2.2).
+- Tous les contrôles de la CI GitHub sont **verts** (§ 2.2). Ils ont révélé quatre problèmes réels, corrigés (§ 3.6), dont une perte de sauvegarde sous Safari en navigation privée et des CVE critiques dans l'image de base.
 
 ## 2. Résultats des contrôles
 
@@ -34,20 +34,22 @@ Shuffle est une application 100 % statique : aucune donnée utilisateur ne quitt
 | Lighthouse | Profil mobile, 4G simulée | Performance **100**, Accessibilité **100**, Bonnes pratiques **100**, SEO **100** ; LCP **0,8 s** |
 | Budget JS | `scripts/check-bundle-size.mjs` | **43,3 Ko gzip** (budget 80 Ko) |
 
-### 2.2 Configurés, exécutés par la CI au premier push
+### 2.2 Exécutés par la CI GitHub (run `38eb9ce`, 12/12/2026 — tous verts)
 
-| Contrôle | Outil | Où |
+| Contrôle | Outil | Résultat |
 |---|---|---|
-| Secrets (historique complet) | Gitleaks | `ci.yml` → `secrets` (+ pre-commit) |
-| SAST | CodeQL `security-extended` (JS/TS + Actions) | `ci.yml` → `codeql` |
-| SCA | OSV-Scanner, dependency-review, `npm audit signatures` | `ci.yml` |
-| IaC | Hadolint (seuil : warning), Trivy config | `ci.yml` → `iac` |
-| Image | Build, **smoke test durci** (`--read-only`, `--cap-drop=ALL`, UID 101, en-têtes, POST → 403, `/.env` → 404), Trivy image | `ci.yml` → `image` |
-| DAST | OWASP ZAP baseline sur le conteneur (CI) et sur la préproduction (`zap.yml`) | `ci.yml`, `zap.yml` |
-| Supply chain | SBOM CycloneDX (npm + image), Cosign keyless, attestation SLSA | `release.yml` |
-| Posture | OpenSSF Scorecard | `scorecard.yml` |
+| Secrets (historique complet) | Gitleaks | **0 fuite** |
+| SAST | CodeQL `security-extended` (JS/TS + Actions), Semgrep | **0 alerte** |
+| SCA | npm audit, `npm audit signatures`, OSV-Scanner | **0 vulnérabilité**, signatures valides |
+| IaC | Hadolint (seuil warning), Trivy config | **0 finding** |
+| Conteneur durci | Smoke test : `--read-only`, `--cap-drop=ALL`, UID 101, 7 en-têtes, `Server` sans version, POST → 403, `/.env` → 404, CSP sans `unsafe-*` ni joker | **OK** |
+| Image | Trivy (HIGH/CRITICAL corrigeables) | **0** après corrections (§ 3.6) |
+| DAST | OWASP ZAP baseline | **0 FAIL**, 65 PASS, 5 WARN (§ 3.7) |
+| E2E | Playwright Linux : Chromium, Firefox, **WebKit (GStreamer)** | **verts** |
+| Performance / a11y | Lighthouse CI | seuils atteints |
+| Posture | OpenSSF Scorecard | publié (badge) |
 
-> Docker n'était pas démarré sur le poste de réalisation : l'image n'a pas été construite localement. Le `nginx.conf` du starter kit contenait une erreur bloquante (`limit_except` au niveau `server`, invalide), corrigée ; le smoke test CI vérifie que le conteneur démarre.
+Non encore exécutés : `release.yml` (SBOM, Cosign, SLSA), déclenché par le premier tag `v*` ; `zap.yml` sur une préproduction réelle.
 
 ## 3. Constats et corrections
 
@@ -66,6 +68,20 @@ La base IndexedDB n'est créée qu'au premier ajout : une simple visite ne laiss
 
 ### 3.5 Règle ESLint désactivée (décision documentée)
 `security/detect-object-injection` est désactivée : elle signale chaque `tableau[i]` typé, ce qui la rend inexploitable. Le risque (pollution de prototype via des clés contrôlées par l'attaquant) est couvert par : TypeScript strict + `noUncheckedIndexedAccess`, schémas Zod **stricts** (clé inconnue = rejet, testé avec `__proto__`), et aucune indexation par une clé externe non validée.
+
+### 3.6 Problèmes révélés par la CI (corrigés)
+| Constat | Cause | Correction |
+|---|---|---|
+| Le conteneur ne démarrait pas | `listen [::]:8080` alors que l'IPv6 est désactivé dans Docker ; puis `Permission denied` sur `/etc/nginx/snippets/` (dossier créé par `COPY --chmod=0644`, non traversable par l'UID 101) | Écoute IPv4 seule ; en-têtes copiés dans `/etc/nginx/` ; `docker logs` affiché en cas d'échec |
+| **Safari / WebKit privé : rien n'était sauvegardé** | WebKit refuse les `Blob` dans IndexedDB en navigation privée : l'écriture des miniatures annulait toute la transaction ; de plus `indexedDB.databases()` n'y liste pas la base | Miniatures stockées en `ArrayBuffer` (reconverties puis revalidées à la lecture) ; marqueur `localStorage` d'existence de la base |
+| Trivy : 4 CVE **critiques** nginx + CVE hautes (zlib, musl, OpenSSL, libxml2, expat, curl) | Image de base 1.30 épinglée, en retard sur les correctifs | Passage à `nginx-unprivileged:1.31-alpine` (digest) + `apk upgrade` au build (compromis reproductibilité / fraîcheur documenté) |
+
+### 3.7 Avertissements ZAP acceptés
+| Règle | Raison |
+|---|---|
+| 10055 CSP : directive joker | `media-src https:` nécessaire aux vidéos distantes (F-05). La règle étant en WARN, un contrôle **bloquant** du smoke test refuse tout `unsafe-*`, `*` ou `https:` hors `media-src`. |
+| 90004 COEP absent | Volontaire : COEP gênerait la lecture de vidéos distantes ; COOP + CORP sont en place. |
+| 10094 Base64, 10109 application moderne, 90005 Sec-Fetch-Dest | Informatifs (nom d'asset hashé, SPA, en-tête de requête et non de réponse). |
 
 ## 4. Tests ignorés (justification)
 
@@ -111,7 +127,7 @@ Les exigences S/C (F-04, F-05, F-13, F-14, F-15, F-26, F-28, F-31, F-32, F-33, F
 
 ## 7. Actions restantes (hors code)
 
-1. Créer le dépôt GitHub, pousser, vérifier que tous les jobs CI sont verts.
-2. Activer : protection de `main` (PR + checks + commits signés), secret scanning + push protection, Dependabot alerts, Private vulnerability reporting, environnement `production` avec approbation.
+1. ~~Créer le dépôt GitHub, pousser, vérifier que tous les jobs CI sont verts.~~ Fait : https://github.com/JOHNNY-nick/shuffle
+2. Autoriser GitHub Actions à créer des pull requests (Settings → Actions → General), requis par release-please ; activer : protection de `main` (PR + checks + commits signés), secret scanning + push protection, Dependabot alerts, Private vulnerability reporting, environnement `production` avec approbation.
 3. Remplacer `OWNER` dans `.github/CODEOWNERS`.
 4. Déployer (Cloudflare Pages : `dist/_headers` est généré), définir la variable `PREPROD_URL`, mesurer Mozilla Observatory et securityheaders.com.

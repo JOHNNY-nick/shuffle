@@ -68,4 +68,5 @@ Version 1.1 — mise à jour en fin de phase 04 (implémentation complète). À 
 | Date | Phase | Changements |
 |---|---|---|
 | 2026-12 | 01 | Création (T1 → T14) |
+| 2026-12-12 | 04 | CI : CVE critiques de l'image de base corrigées (T13), sauvegarde WebKit privé réparée |
 | 2026-12-11 | 04 | Ajout de T15 (eval d'une dépendance, détecté par les tests sous CSP), T16, T17 ; tableau d'état des mitigations |
