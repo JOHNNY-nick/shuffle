@@ -18,6 +18,8 @@ import { logDiagnostic } from "./diagnostics";
 
 export const DB_NAME = "shuffle";
 export const DB_VERSION = 1;
+/** Indique qu'une base a été créée (aucune donnée personnelle, seulement "1"). */
+const MARKER_KEY = "shuffle:db";
 
 interface ShuffleDB extends DBSchema {
   videos: { key: string; value: unknown };
@@ -51,6 +53,7 @@ export class Persistence {
     if (!this.dbPromise) {
       const promise = openDB<ShuffleDB>(DB_NAME, DB_VERSION, {
         upgrade(db) {
+          Persistence.writeMarker(true);
           db.createObjectStore("videos");
           db.createObjectStore("state");
           db.createObjectStore("handles");
@@ -83,11 +86,31 @@ export class Persistence {
    * sans ajout de vidéo, Shuffle ne laisse aucune trace dans le navigateur.
    */
   private static async exists(): Promise<boolean> {
+    // Marqueur posé à la création : `indexedDB.databases()` ne liste pas toujours la base
+    // (constaté sous WebKit Linux), ce qui ferait sauter la restauration.
+    if (Persistence.readMarker()) return true;
     if (typeof indexedDB.databases !== "function") return true;
     try {
       return (await indexedDB.databases()).some((d) => d.name === DB_NAME);
     } catch {
       return true;
+    }
+  }
+
+  private static readMarker(): boolean {
+    try {
+      return window.localStorage.getItem(MARKER_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  private static writeMarker(present: boolean): void {
+    try {
+      if (present) window.localStorage.setItem(MARKER_KEY, "1");
+      else window.localStorage.removeItem(MARKER_KEY);
+    } catch {
+      // Stockage indisponible (navigation privée stricte) : repli sur indexedDB.databases().
     }
   }
 
@@ -194,5 +217,6 @@ export class Persistence {
   async eraseEverything(): Promise<void> {
     await this.close();
     await deleteDB(DB_NAME);
+    Persistence.writeMarker(false);
   }
 }

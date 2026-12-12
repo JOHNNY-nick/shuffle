@@ -38,6 +38,7 @@ const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 beforeEach(async () => {
   await deleteDB(DB_NAME);
+  window.localStorage.clear();
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
@@ -305,6 +306,19 @@ describe("export / import JSON (F-35)", () => {
 });
 
 describe("Persistence", () => {
+  it("restaure même si indexedDB.databases() ne liste pas la base (WebKit)", async () => {
+    const lib = makeLibrary();
+    lib.addFiles([{ file: video("a.webm") }]);
+    await lib.flush();
+    expect(window.localStorage.getItem("shuffle:db")).toBe("1");
+    const spy = vi.spyOn(indexedDB, "databases").mockResolvedValue([]);
+    const again = makeLibrary();
+    expect((await again.restore()).restored).toBe(1);
+    spy.mockRestore();
+    await again.eraseEverything();
+    expect(window.localStorage.getItem("shuffle:db")).toBeNull();
+  });
+
   it("est disponible avec IndexedDB", () => {
     expect(Persistence.available).toBe(true);
   });

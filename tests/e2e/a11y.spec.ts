@@ -1,7 +1,7 @@
 // Accessibilité automatisée (NF-10 → NF-13) : 0 violation « serious » ou « critical ».
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { addVideos, open } from "./helpers";
+import { addVideos, needsMediaDecoding, open } from "./helpers";
 
 async function audit(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page })
@@ -22,7 +22,8 @@ test("page vide", async ({ page }) => {
   await audit(page);
 });
 
-test("playlist remplie, thème sombre puis clair", async ({ page }) => {
+test("playlist remplie, thème sombre puis clair", async ({ page, browserName }) => {
+  needsMediaDecoding(browserName); // lance une lecture : sinon les notifications d'erreur faussent l'audit
   test.slow(); // trois audits axe complets pendant la lecture
   await open(page);
   await addVideos(page, ["alpha", "bravo", "charlie"]);
@@ -32,6 +33,7 @@ test("playlist remplie, thème sombre puis clair", async ({ page }) => {
   await audit(page);
   await page.getByLabel("Clair").check();
   await page.keyboard.press("Escape");
+  await page.waitForTimeout(400); // fin des transitions de couleur (0,15 s) avant de mesurer le contraste
   await audit(page);
 });
 

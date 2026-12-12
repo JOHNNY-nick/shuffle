@@ -210,14 +210,15 @@ test("retirer et vider la playlist (F-27)", async ({ page }) => {
   await expect(page.locator("#playlist-empty")).toBeVisible();
 });
 
-test("format illisible signalé avant l'ajout (F-03)", async ({ page, browserName }) => {
-  needsMediaDecoding(browserName);
+test("format illisible signalé avant l'ajout (F-03)", async ({ page }) => {
+  // Type MIME inexistant : refusé par canPlayType sur tous les moteurs (un .avi peut être
+  // accepté par WebKit/GStreamer sous Linux).
   await page.locator("#input-files").setInputFiles({
-    name: "ancien.avi",
-    mimeType: "video/x-msvideo",
+    name: "inconnu.xyz",
+    mimeType: "video/x-format-inexistant",
     buffer: Buffer.from("RIFF"),
   });
-  await expect(toast(page, /Format non lisible par ce navigateur : ancien\.avi/)).toBeVisible();
+  await expect(toast(page, /Format non lisible par ce navigateur : inconnu\.xyz/)).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
 });
 

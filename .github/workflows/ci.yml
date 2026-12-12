@@ -274,6 +274,9 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/)" = "403"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/.env)" = "404"
           test "$(docker exec shuffle id -u)" = "101"
+      - name: Journaux du conteneur (en cas d'échec)
+        if: failure()
+        run: docker logs shuffle || true
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE_TAG }}
