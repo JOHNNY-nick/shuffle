@@ -36,6 +36,27 @@ export interface LoadedData {
   rejected: number;
 }
 
+/**
+ * Les miniatures sont stockées en ArrayBuffer, pas en Blob : WebKit refuse les Blob dans
+ * IndexedDB en navigation privée, ce qui faisait échouer toute la transaction.
+ * La conversion se fait AVANT d'ouvrir la transaction (une attente hors IDB la fermerait).
+ */
+async function toRecord(entry: VideoEntry): Promise<Record<string, unknown>> {
+  const valid = VideoEntrySchema.parse(entry);
+  if (!valid.thumbnail) return valid;
+  return { ...valid, thumbnail: await valid.thumbnail.arrayBuffer() };
+}
+
+/** Reconstruit le Blob de miniature ; la validation Zod (type, taille) s'applique ensuite. */
+function fromRecord(raw: unknown): unknown {
+  if (typeof raw === "object" && raw !== null && "thumbnail" in raw) {
+    const t = raw.thumbnail;
+    if (t instanceof ArrayBuffer)
+      return { ...raw, thumbnail: new Blob([t], { type: "image/jpeg" }) };
+  }
+  return raw;
+}
+
 function isFileHandle(value: unknown): value is FileSystemFileHandle {
   if (typeof FileSystemFileHandle !== "undefined") return value instanceof FileSystemFileHandle;
   return false;
@@ -132,7 +153,7 @@ export class Persistence {
     let rejected = 0;
     const entries: VideoEntry[] = [];
     for (const raw of rawVideos) {
-      const parsed = VideoEntrySchema.safeParse(raw);
+      const parsed = VideoEntrySchema.safeParse(fromRecord(raw));
       if (parsed.success) entries.push(parsed.data);
       else rejected++;
     }
@@ -168,12 +189,10 @@ export class Persistence {
   }
 
   async putEntries(entries: readonly VideoEntry[]): Promise<void> {
+    const records = await Promise.all(entries.map(toRecord));
     const db = await this.db();
     const tx = db.transaction("videos", "readwrite");
-    await Promise.all([
-      ...entries.map((e) => tx.store.put(VideoEntrySchema.parse(e), e.id)),
-      tx.done,
-    ]);
+    await Promise.all([...records.map((r, i) => tx.store.put(r, entries[i]?.id ?? "")), tx.done]);
   }
 
   async deleteEntry(id: string): Promise<void> {
@@ -203,12 +222,13 @@ export class Persistence {
 
   /** Remplace tout le contenu (import JSON, « vider la playlist »). */
   async replaceAll(entries: readonly VideoEntry[], player: PlayerState): Promise<void> {
+    const records = await Promise.all(entries.map(toRecord));
     const db = await this.db();
     const tx = db.transaction(["videos", "state", "handles"], "readwrite");
     const videos = tx.objectStore("videos");
     await videos.clear();
     await tx.objectStore("handles").clear();
-    await Promise.all(entries.map((e) => videos.put(VideoEntrySchema.parse(e), e.id)));
+    await Promise.all(records.map((r, i) => videos.put(r, entries[i]?.id ?? "")));
     await tx.objectStore("state").put(PlayerStateSchema.parse(player), "player");
     await tx.done;
   }

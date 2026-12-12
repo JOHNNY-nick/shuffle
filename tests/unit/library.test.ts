@@ -306,6 +306,30 @@ describe("export / import JSON (F-35)", () => {
 });
 
 describe("Persistence", () => {
+  it("stocke les miniatures en ArrayBuffer (WebKit privé refuse les Blob) et les restaure", async () => {
+    const thumb = new Blob([new Uint8Array(64)], { type: "image/jpeg" });
+    const lib = makeLibrary(new Persistence(), { duration: 3, thumbnail: thumb });
+    lib.addFiles([{ file: video("a.webm") }, { file: video("b.webm", 11) }]);
+    await tick();
+    await lib.flush();
+
+    const db = await openDB(DB_NAME, DB_VERSION);
+    const raw = (await db.getAll("videos")) as { id: string; thumbnail?: unknown }[];
+    expect(raw.every((r) => r.thumbnail instanceof ArrayBuffer)).toBe(true);
+    // Miniature empoisonnée : trop volumineuse → l'entrée est rejetée à la lecture.
+    const victim = raw[1];
+    await db.put("videos", { ...victim, thumbnail: new ArrayBuffer(300 * 1024) }, victim?.id ?? "");
+    db.close();
+
+    const again = makeLibrary();
+    const r = await again.restore();
+    expect(r).toEqual({ restored: 1, rejected: 1 });
+    const restored = again.ordered()[0]?.entry.thumbnail;
+    expect(restored).toBeInstanceOf(Blob);
+    expect(restored?.type).toBe("image/jpeg");
+    expect(restored?.size).toBe(64);
+  });
+
   it("restaure même si indexedDB.databases() ne liste pas la base (WebKit)", async () => {
     const lib = makeLibrary();
     lib.addFiles([{ file: video("a.webm") }]);

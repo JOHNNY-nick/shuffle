@@ -21,7 +21,9 @@ LABEL org.opencontainers.image.title="shuffle" \
       org.opencontainers.image.licenses="MIT"
 
 COPY --chown=root:root --chmod=0644 deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --chown=root:root --chmod=0644 deploy/security-headers.conf /etc/nginx/snippets/security-headers.conf
+# Directement dans /etc/nginx : un dossier créé par COPY --chmod=0644 n'est pas traversable
+# par l'utilisateur 101 (Nginx échouait avec « Permission denied »).
+COPY --chown=root:root --chmod=0644 deploy/security-headers.conf /etc/nginx/security-headers.conf
 # Fichiers servis en lecture seule pour l'utilisateur nginx (propriété root)
 COPY --from=build --chown=root:root --chmod=0755 /app/dist /usr/share/nginx/html
 
