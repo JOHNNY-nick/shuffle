@@ -1,6 +1,6 @@
 # Règles ZAP baseline — format : id<TAB>ACTION<TAB>description (S-32)
 10038	FAIL	Content Security Policy absente
-10055	FAIL	CSP : directive faible (unsafe-inline, unsafe-eval, wildcard…)
+10055	WARN	CSP : `media-src https:` voulu (F-05, ADR-0004) ; unsafe-*/joker vérifiés de façon bloquante par le smoke test CI
 10020	FAIL	Anti-clickjacking absent
 10021	FAIL	X-Content-Type-Options absent
 10035	FAIL	HSTS absent (vérifié en HTTPS uniquement)
